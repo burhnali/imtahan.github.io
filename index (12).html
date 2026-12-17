@@ -1,0 +1,190 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Kollekvium və semestr sınaq imtahanı</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* Layout: single centered exam sheet; sticky top bar with timer, question card, number grid below */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#14213d; --muted:#5b6579; --line:#d6dce8;
+  --accent:#1d4ed8; --accent-ink:#ffffff; --accent-soft:#e3ebff;
+  --good:#15803d; --good-soft:#dcf5e4; --bad:#b91c1c; --bad-soft:#fde4e4; --warn:#b45309; --warn-soft:#fdf0d8;
+  --serif:"Source Serif 4",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1220; --surface:#161d30; --ink:#e8ecf6; --muted:#9aa5bd; --line:#29324a;
+  --accent:#6d97ff; --accent-ink:#0d1220; --accent-soft:#1f2c52;
+  --good:#4ade80; --good-soft:#12301f; --bad:#f87171; --bad-soft:#3a1a1e; --warn:#fbbf24; --warn-soft:#38290e;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1220; --surface:#161d30; --ink:#e8ecf6; --muted:#9aa5bd; --line:#29324a;
+  --accent:#6d97ff; --accent-ink:#0d1220; --accent-soft:#1f2c52;
+  --good:#4ade80; --good-soft:#12301f; --bad:#f87171; --bad-soft:#3a1a1e; --warn:#fbbf24; --warn-soft:#38290e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;margin:0}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 16px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
+/* start */
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.facts{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.fact{flex:1 1 130px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font:600 26px var(--mono)}
+.fact span{font-size:13px;color:var(--muted)}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hb{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;color:inherit}.hb:hover{color:var(--accent)}
+.hrow span:last-child{font-family:var(--mono);font-weight:600}
+/* exam */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.timer{font:600 24px var(--mono);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.prog{font-size:14px;color:var(--muted)}
+.qno{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.qtext{font:500 21px/1.4 var(--serif);margin:6px 0 18px}
+.opts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px}
+.opt:hover{border-color:var(--accent)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 13px var(--mono)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .k{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.gn{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font:600 14px var(--mono)}
+.gn.done{background:var(--accent-soft);border-color:var(--accent)}
+.gn.cur{outline:3px solid var(--accent);outline-offset:1px}
+.gn.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.gn.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.gn.skip{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.confirm{border:1px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.confirm div{display:flex;gap:10px;flex-wrap:wrap}
+/* result */
+.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.score b{font:600 56px var(--mono);line-height:1}
+.pill{display:inline-block;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
+.pill.ok{background:var(--good-soft);color:var(--good)}.pill.no{background:var(--bad-soft);color:var(--bad)}.pill.skip{background:var(--warn-soft);color:var(--warn)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500}
+.tab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rev{display:flex;flex-direction:column;gap:12px}
+.ri{border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:14px 16px;background:var(--surface)}
+.ri.ok{border-left-color:var(--good)}.ri.no{border-left-color:var(--bad)}.ri.skip{border-left-color:var(--warn)}
+.rh{display:block;width:100%;text-align:left;background:none;border:0;padding:0 0 8px;cursor:pointer}
+.rq{display:block;font:500 17px/1.4 var(--serif)}
+.ans.x{background:var(--bg);color:var(--muted)}
+.ans{font-size:15px;margin:2px 0;padding:6px 10px;border-radius:6px}
+.ans.g{background:var(--good-soft);color:var(--good)}
+.ans.b{background:var(--bad-soft);color:var(--bad)}
+.ans.n{background:var(--warn-soft);color:var(--warn)}
+.ans small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;opacity:.85}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:480px){.qtext{font-size:19px}.score b{font-size:44px}.timer{font-size:21px}}
+.inp{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:14px 0}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+</style>
+<div class="wrap" id="app"></div>
+<script>
+window.onerror=function(m,s,l){var a=document.getElementById('app');if(a)a.innerHTML='<div class="card"><b>Xəta baş verdi</b><p>Bu mətni şəkil kimi göndərin:</p><code style="word-break:break-all">'+String(m)+' (sətir '+l+')</code></div>'};
+const BANKS={biznes:[],esas:[]};let BANK=BANKS.biznes;let SUBJ='biznes';
+const N=30, MIN=50, LETTERS="ABCDE";
+const PIN=/hamısı|bütün cavab|heç biri|düzgün cavab yoxdur|yuxarıdakı/i;
+const $=s=>document.querySelector(s), app=$('#app');
+const store={get(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=null, timerId=null, UNAME=store.get('uname',''), SCREEN='';
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pickQuestions(){
+  const seen=new Set(store.get('seen_'+SUBJ+(SUBJ==='esas'?'3':''),[]));
+  let fresh=BANK.filter(q=>!seen.has(q.n));
+  if(fresh.length<N){store.set('seen_'+SUBJ+(SUBJ==='esas'?'3':''),[]);fresh=BANK.slice()}
+  return shuffle(fresh).slice(0,N).map(q=>{
+    const idx=q.opts.map((_,i)=>i), free=shuffle(idx.filter(i=>!PIN.test(q.opts[i]))), pin=idx.filter(i=>PIN.test(q.opts[i]));
+    const order=free.concat(pin);
+    return {n:q.n,q:q.q,opts:order.map(i=>q.opts[i]),ok:order.indexOf(q.ok),pick:null};
+  });
+}
+function start(){
+  S={qs:pickQuestions(),i:0,end:Date.now()+MIN*60000,confirm:false,done:false};
+  const seen=new Set(store.get('seen_'+SUBJ+(SUBJ==='esas'?'3':''),[]));S.qs.forEach(q=>seen.add(q.n));store.set('seen_'+SUBJ+(SUBJ==='esas'?'3':''),[...seen]);
+  clearInterval(timerId);timerId=setInterval(tick,500);renderExam();window.scrollTo(0,0);
+}
+function fmt(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tick(){
+  if(!S||S.done)return;const left=S.end-Date.now(),t=$('#timer');
+  if(t){t.textContent=fmt(left);t.classList.toggle('low',left<5*60000)}
+  if(left<=0)finish(true);
+}
+function switchSubj(s){
+  SUBJ=s;BANK=BANKS[s];
+  home();
+}
+function askName(){
+  SCREEN='name';clearInterval(timerId);S=null;
+  app.innerHTML=`<div class="card"><div class="eyebrow">Xoş gəlmisiniz</div><h1 style="font-size:30px;margin-top:6px">Adınızı yazın</h1>
+  <p class="note">Ad yalnız bu cihazda saxlanılır.</p>
+  <input class="inp" id="nm" maxlength="24" placeholder="Ad və soyad" value="${esc(UNAME)}" autocomplete="off">
+  <button class="btn primary" id="nmGo" style="font-size:17px;padding:12px 24px">Davam et</button></div>`;
+  const go=()=>{const v=$('#nm').value.trim().slice(0,24);if(!v){$('#nm').focus();return}
+    UNAME=v;store.set('uname',v);
+    home()};
+  $('#nmGo').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function home(){
+  if(!UNAME){askName();return}
+  SCREEN='home';clearInterval(timerId);S=null;
+  const all=store.get('hist_'+SUBJ,[]),h=all.map((x,id)=>Object.assign({},x,{id:id})).reverse();
+  app.innerHTML=`<div class="card"><div class="eyebrow">Hazırlıq testi · ${esc(UNAME)} · <a href="#" id="chn" style="color:inherit">adı dəyiş</a></div>
+  <h1 style="font-size:34px;margin-top:6px">Kollekvium və semestr sınaq imtahanı</h1>
+    ${BANK.length?'':'<p style="margin:14px 0 0;font-weight:600">Hazırda saytda sual yoxdur.</p>'}<p style="color:var(--muted);margin:10px 0 0;${BANK.length?'':'display:none'}">Hər dəfə ${BANK.length} sualdan təsadüfi ${N} sual seçilir. Əvvəl çıxmayan suallara üstünlük verilir. Variantların sırası da hər dəfə dəyişir.</p>
+  <div class="facts" ${BANK.length?'':'hidden'}><div class="fact"><b>${N}</b><span>sual</span></div><div class="fact"><b>${MIN}</b><span>dəqiqə</span></div><div class="fact"><b>${BANK.length}</b><span>suallıq bank</span></div></div>
+  ${BANK.length?'<div class="row"><button class="btn primary" id="go" style="font-size:17px;padding:12px 24px">İmtahana başla</button></div>':''}</div>
+  ${h.length?`<div class="card"><h2 style="font-size:20px">Son nəticələr</h2><div class="hist">${h.map(x=>x.qs?`<button class="hrow hb" data-id="${x.id}"><span>${esc(x.d)} · baxmaq üçün toxunun</span><span>${x.c}/${x.t} düz</span></button>`:`<div class="hrow"><span>${esc(x.d)}</span><span>${x.c}/${x.t} düz</span></div>`).join('')}</div></div>`:''}`;
+  if($('#go'))$('#go').onclick=start;$('#chn').onclick=e=>{e.preventDefault();askName()};
+  document.querySelectorAll('.hb').forEach(b=>b.onclick=()=>{const x=all[+b.dataset.id];S={qs:x.qs,filter:'all',open:new Set(),done:true,timeout:false,label:x.d+' tarixli imtahan',end:Date.now()};renderResult();window.scrollTo(0,0)});
+}
+function renderExam(){
+  const q=S.qs[S.i],ans=S.qs.filter(x=>x.pick!==null).length;
+  app.innerHTML=`<div class="bar"><div><div class="timer" id="timer">${fmt(S.end-Date.now())}</div></div><div class="prog">${ans} / ${N} cavablandı</div><button class="btn" id="fin">Bitir</button></div>
+  ${S.confirm?`<div class="confirm" role="alert"><span>${N-ans?`${N-ans} sual cavabsızdır. İmtahanı bitirmək istəyirsiniz?`:'İmtahanı bitirmək istəyirsiniz?'}</span><div><button class="btn primary" id="yes">Bəli, bitir</button><button class="btn" id="no">Davam et</button></div></div>`:''}
+  <div class="card"><div class="qno">Sual ${S.i+1} / ${N}</div><div class="qtext">${esc(q.q)}</div>
+  <div class="opts">${q.opts.map((o,k)=>`<button class="opt${q.pick===k?' sel':''}" data-k="${k}"><span class="k">${LETTERS[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="nav"><button class="btn" id="prev" ${S.i?'':'disabled'}>Əvvəlki</button><button class="btn primary" id="next" ${S.i<N-1?'':'disabled'}>Növbəti</button></div></div>
+  <div class="card" style="padding:16px"><div class="grid">${S.qs.map((x,j)=>`<button class="gn${x.pick!==null?' done':''}${j===S.i?' cur':''}" data-j="${j}" aria-label="Sual ${j+1}">${j+1}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{q.pick=+b.dataset.k;renderExam()});
+  document.querySelectorAll('.gn').forEach(b=>b.onclick=()=>{S.i=+b.dataset.j;renderExam();window.scrollTo(0,0)});
+  $('#prev').onclick=()=>{S.i--;renderExam();window.scrollTo(0,0)};$('#next').onclick=()=>{S.i++;renderExam();window.scrollTo(0,0)};
+  $('#fin').onclick=()=>{S.confirm=true;renderExam();window.scrollTo(0,0)};
+  if(S.confirm){$('#yes').onclick=()=>finish(false);$('#no').onclick=()=>{S.confirm=false;renderExam()}}
+}
+function finish(timeout){
+  if(S.done)return;S.done=true;clearInterval(timerId);
+  const c=S.qs.filter(q=>q.pick===q.ok).length;
+  const h=store.get('hist_'+SUBJ,[]);h.push({d:new Date().toLocaleString('az-AZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),c,t:N,qs:S.qs.map(({n,q,opts,ok,pick})=>({n,q,opts,ok,pick}))});store.set('hist_'+SUBJ,h.slice(-20));
+  S.timeout=timeout;S.filter='all';S.open=new Set();renderResult();window.scrollTo(0,0);
+}
+function st(q){return q.pick===null?'skip':q.pick===q.ok?'ok':'no'}
+function renderResult(){
+  const c=S.qs.filter(q=>st(q)==='ok').length,w=S.qs.filter(q=>st(q)==='no').length,s=N-c-w,pct=Math.round(c/N*100);
+  const list=S.qs.map((q,i)=>({q,i,s:st(q)})).filter(x=>S.filter==='all'||x.s===S.filter);
+  const used=Math.min(MIN*60000,MIN*60000-(S.end-Date.now()));
+  app.innerHTML=`<div class="card"><div class="eyebrow">${S.label||(S.timeout?'Vaxt bitdi':'İmtahan bitdi')}</div>
+  <div class="score" style="margin-top:8px"><b>${c}/${N}</b><span style="font-size:20px;color:var(--muted)">${pct}%</span></div>
+  <div class="row" style="margin:14px 0 18px"><span class="pill ok">${c} düz</span><span class="pill no">${w} səhv</span><span class="pill skip">${s} cavabsız</span></div>
+  <div class="row"><button class="btn primary" id="again">Yeni imtahan</button><button class="btn" id="hm">Əsas səhifə</button></div></div>
+  <div class="card" style="padding:16px"><div class="grid">${S.qs.map((x,j)=>`<button class="gn ${st(x)}" data-j="${j}">${j+1}</button>`).join('')}</div></div>
+  <div class="tabs">${[['all','Hamısı'],['ok','Düz'],['no','Səhv'],['skip','Cavabsız']].map(([k,l])=>`<button class="tab" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
+  <div class="rev">${list.map(({q,i,s})=>{const open=S.open.has(i);return `<div class="ri ${s}" id="r${i}"><button class="rh" data-i="${i}" aria-expanded="${open}"><span class="qno">Sual ${i+1} · ${open?'bağla':'bütün variantlara bax'}</span><span class="rq">${esc(q.q)}</span></button>
+   ${open?`<div class="all">${q.opts.map((o,k)=>`<div class="ans ${k===q.ok?'g':k===q.pick?'b':'x'}"><small>${LETTERS[k]}${k===q.ok?' · düzgün cavab':k===q.pick?' · sizin cavab':''}</small>${esc(o)}</div>`).join('')}</div>`:
+   (s==='ok'?`<div class="ans g"><small>Sizin cavab · düzdür</small>${esc(q.opts[q.pick])}</div>`:
+     `${s==='no'?`<div class="ans b"><small>Sizin cavab · səhv</small>${esc(q.opts[q.pick])}</div>`:`<div class="ans n"><small>Cavab verilməyib</small></div>`}<div class="ans g"><small>Düzgün cavab</small>${esc(q.opts[q.ok])}</div>`)}</div>`}).join('')||'<div class="card" style="color:var(--muted)">Bu bölmədə sual yoxdur.</div>'}</div>`;
+  $('#again').onclick=start;$('#hm').onclick=home;
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderResult()});
+  document.querySelectorAll('.rh').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.open.has(i)?S.open.delete(i):S.open.add(i);const y=window.scrollY;renderResult();window.scrollTo(0,y)});
+  document.querySelectorAll('.gn').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(S.filter!=='all'&&S.filter!==st(S.qs[j]))S.filter='all';S.open.add(j);renderResult();document.getElementById('r'+j).scrollIntoView({block:'center'})});
+}
+home();
+</script>
+
+</body></html>
